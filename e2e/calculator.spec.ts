@@ -6,7 +6,9 @@ test('backs out tax, tips on the subtotal, and rounds up on a narrow phone', asy
   await expect(page.getByRole('button', { name: '18%' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Total includes tax')).toBeChecked();
   await expect(page.getByLabel('Tax rate')).toHaveValue('8.25');
-  await page.getByLabel('Receipt total').fill('93.60');
+  const amount = page.locator('#amount');
+  await amount.pressSequentially('9360');
+  await expect(amount).toHaveValue('93.60');
   await page.getByRole('button', { name: '20%' }).click();
   await expect(page.locator('#pre-tax')).toHaveText('$86.47');
   await expect(page.locator('#tax')).toHaveText('$7.13');
@@ -29,17 +31,18 @@ test('backs out tax, tips on the subtotal, and rounds up on a narrow phone', asy
   expect(measurements.scrollWidth).toBeLessThanOrEqual(320);
   expect(measurements.resultsBottom).toBeLessThanOrEqual(568);
   expect(measurements.targets.filter(target => target.size < 44)).toEqual([]);
-  expect(measurements.inputModes).toEqual(['decimal', 'decimal', 'decimal']);
+  expect(measurements.inputModes).toEqual(['numeric', 'decimal', 'decimal']);
 
-  await page.getByLabel('Receipt total').fill('1,234,567.89');
-  await expect(page.locator('#total')).toHaveText('$1,462,664.00');
+  await amount.fill('99999999');
+  await expect(amount).toHaveValue('999,999.99');
+  await expect(page.locator('#total')).toHaveText('$1,184,758.00');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('treats the amount as pre-tax with tax off and restores settings after reload', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Tax rate').fill('7.50');
-  await page.getByLabel('Receipt total').fill('93.60');
+  await page.getByLabel('Receipt total').fill('9360');
   await page.getByRole('button', { name: '20%' }).click();
   await page.getByLabel('Total includes tax').uncheck();
   await expect(page.getByLabel('Tax rate')).toBeHidden();
@@ -62,7 +65,7 @@ test('treats the amount as pre-tax with tax off and restores settings after relo
   await expect(page.getByLabel('Tax rate')).toBeHidden();
   await expect(page.getByLabel('Round up to whole dollars')).toBeChecked();
   await expect(page.getByLabel('Receipt total')).toHaveValue('');
-  await page.getByLabel('Receipt total').fill('40');
+  await page.getByLabel('Receipt total').fill('4000');
   await expect(page.locator('#tip')).toHaveText('$7.00');
   await page.getByLabel('Total includes tax').check();
   await expect(page.getByLabel('Tax rate')).toHaveValue('7.50');
@@ -76,7 +79,7 @@ test('reloads and calculates offline after the service worker takes control', as
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Tip Calculator' })).toBeVisible();
-  await page.getByLabel('Receipt total').fill('93.60');
+  await page.getByLabel('Receipt total').fill('9360');
   await page.getByRole('button', { name: '20%' }).click();
   await expect(page.locator('#tax')).toHaveText('$7.13');
   await expect(page.locator('#total')).toHaveText('$110.89');
@@ -89,14 +92,46 @@ test('handles corrupt saved settings and invalid inputs', async ({ page }) => {
   await expect(page.getByRole('button', { name: '18%' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByLabel('Total includes tax')).toBeChecked();
   await expect(page.getByLabel('Tax rate')).toHaveValue('8.25');
-  await page.getByLabel('Receipt total').fill('1,23');
+  await page.getByLabel('Receipt total').fill('abc');
   await expect(page.locator('#total')).toHaveText('$0.00');
 
   await page.getByLabel('Tax rate').fill('8.251');
   await expect(page.getByLabel('Tax rate')).toHaveAttribute('aria-invalid', 'true');
   await expect(page.getByText('Enter 0 to 100%. Using 8.25%.')).toBeVisible();
-  await page.getByLabel('Receipt total').fill('93.60');
+  await page.getByLabel('Receipt total').fill('9360');
   await expect(page.locator('#pre-tax')).toHaveText('$86.47');
   await page.reload();
   await expect(page.getByLabel('Tax rate')).toHaveValue('8.25');
+});
+
+test('edits receipt digits from the right and accepts formatted paste', async ({ page }) => {
+  await page.goto('/');
+  const amount = page.locator('#amount');
+  await amount.press('9');
+  await expect(amount).toHaveValue('0.09');
+  await amount.press('3');
+  await expect(amount).toHaveValue('0.93');
+  await amount.press('6');
+  await expect(amount).toHaveValue('9.36');
+  await amount.press('Home');
+  await amount.press('0');
+  await expect(amount).toHaveValue('93.60');
+  await amount.press('a');
+  await expect(amount).toHaveValue('93.60');
+  await amount.press('Backspace');
+  await expect(amount).toHaveValue('9.36');
+  expect(await amount.evaluate(input => (input as HTMLInputElement).selectionStart)).toBe(4);
+  for (let index = 0; index < 3; index++) await amount.press('Backspace');
+  await expect(amount).toHaveValue('');
+  await expect(page.locator('#total')).toHaveText('$0.00');
+
+  await amount.evaluate(input => {
+    const clipboardData = new DataTransfer();
+    clipboardData.setData('text/plain', '$1,234.56');
+    input.dispatchEvent(new ClipboardEvent('paste', { clipboardData, bubbles: true, cancelable: true }));
+  });
+  await expect(amount).toHaveValue('1,234.56');
+  await amount.fill('99999999');
+  await amount.press('8');
+  await expect(amount).toHaveValue('999,999.99');
 });

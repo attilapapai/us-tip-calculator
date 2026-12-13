@@ -12,6 +12,18 @@ export function parseMoney(input: string): number {
   return parseHundredths(input, 9) ?? 0;
 }
 
+const dollars = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+
+export function formatCents(cents: number): string {
+  return `${dollars.format(Math.floor(cents / 100))}.${String(cents % 100).padStart(2, '0')}`;
+}
+
+export function receiptEntry(input: string, previous = '', backspace = false) {
+  const digits = backspace ? previous.slice(0, -1) : (previous + input.replace(/\D/g, '')).slice(0, 8);
+  const cents = Number(digits);
+  return { digits, cents, value: digits ? formatCents(cents) : '' };
+}
+
 export function parsePercent(input: string): number | null {
   const percent = parseHundredths(input, 3);
   return percent !== null && percent <= 10_000 ? percent : null;

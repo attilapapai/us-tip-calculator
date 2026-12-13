@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculate, parseMoney, parsePercent } from '../src/money';
+import { calculate, parseMoney, parsePercent, receiptEntry } from '../src/money';
 
 describe('amount parsing', () => {
   it.each([
@@ -67,5 +67,33 @@ describe('calculate', () => {
   it('keeps a zero receipt at zero', () => {
     expect(calculate({ ...example, amount: 0, roundUp: true }))
       .toEqual({ preTax: 0, tax: 0, tip: 0, total: 0 });
+  });
+});
+
+describe('receipt entry', () => {
+  it('appends digits and removes them from the right', () => {
+    let entry = receiptEntry('');
+    for (const [digit, value] of [['9', '0.09'], ['3', '0.93'], ['6', '9.36'], ['0', '93.60']]) {
+      entry = receiptEntry(digit, entry.digits);
+      expect(entry.value).toBe(value);
+    }
+    for (const value of ['9.36', '0.93', '0.09', '']) {
+      entry = receiptEntry('', entry.digits, true);
+      expect(entry.value).toBe(value);
+    }
+    expect(entry.cents).toBe(0);
+  });
+
+  it.each([
+    ['', '', 0, ''],
+    ['abc', '', 0, ''],
+    ['0', '0', 0, '0.00'],
+    ['005', '005', 5, '0.05'],
+    ['93.60', '9360', 9360, '93.60'],
+    ['$93.60', '9360', 9360, '93.60'],
+    ['1,234.56', '123456', 123456, '1,234.56'],
+    ['999999998', '99999999', 99999999, '999,999.99'],
+  ])('formats %j', (input, digits, cents, value) => {
+    expect(receiptEntry(input)).toEqual({ digits, cents, value });
   });
 });
