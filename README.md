@@ -15,6 +15,10 @@ With round-up enabled, the total rounds up to a whole dollar and the increase go
 
 For example, a $93.60 receipt at 8.25% tax shows an $86.47 pre-tax subtotal and $7.13 estimated tax. At 20%, the tip is $17.29 and the total is $110.89. Round-up changes the tip to $17.40 and the total to $111.00.
 
+## GitHub Pages
+
+Site URL: [attilapapai.github.io/us-tip-calculator/](https://attilapapai.github.io/us-tip-calculator/). After making the repository public, select **GitHub Actions** under **Settings → Pages → Build and deployment → Source**.
+
 ## Run and test
 
 ```sh
