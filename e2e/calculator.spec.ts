@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('calculates the pre-tax tip, splits the bill, and rounds each share', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   await expect(page.getByRole('button', { name: '18%' })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('button', { name: 'Remove person' })).toBeDisabled();
@@ -16,6 +17,22 @@ test('calculates the pre-tax tip, splits the bill, and rounds each share', async
   await expect(page.locator('#total')).toHaveText('$105.00');
   await expect(page.locator('#tip-per-person')).toHaveText('$6.20');
   await expect(page.locator('#total-per-person')).toHaveText('$35.00');
+
+  const measurements = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    resultsBottom: document.querySelector('.results')!.getBoundingClientRect().bottom + scrollY,
+    targets: [...document.querySelectorAll('input, button')].map(target => {
+      const { width, height } = target.getBoundingClientRect();
+      return { id: target.id || target.textContent, size: Math.min(width, height) };
+    }),
+  }));
+  expect(measurements.scrollWidth).toBeLessThanOrEqual(320);
+  expect(measurements.resultsBottom).toBeLessThanOrEqual(568);
+  expect(measurements.targets.filter(target => target.size < 44)).toEqual([]);
+
+  await page.getByLabel('Bill amount').fill('1,234,567.89');
+  await expect(page.locator('#total')).toHaveText('$1,481,481.00');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
 test('restores custom tips and preferences after reload', async ({ page }) => {

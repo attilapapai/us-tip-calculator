@@ -35,7 +35,11 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; }
+body {
+  margin: 0;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
 .calculator { width: min(100%, 440px); margin-inline: auto; padding: 24px 16px; }
 header { padding: 0 4px; margin-bottom: 18px; }
 h1 { font: 400 clamp(2rem, 9vw, 2.7rem)/1.05 Georgia, serif; letter-spacing: -0.045em; margin: 0; }
@@ -57,26 +61,49 @@ label, legend, #split-label { font-weight: 650; font-size: 0.875rem; }
 }
 .money-field { margin-top: 5px; }
 .money-field input, .percent-field input {
-  min-width: 0;
+  min-width: 44px;
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--text);
   font: 650 1rem system-ui, sans-serif;
 }
-input::placeholder { color: var(--muted); opacity: 1; }
+input::placeholder { color: var(--muted); font-weight: 400; opacity: 1; }
 .percent-field { width: 86px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .money-field:focus-within, .percent-field:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
 .money-field input:focus, .percent-field input:focus { outline: none; }
-.checkbox { display: flex; align-items: center; gap: 9px; min-height: 44px; cursor: pointer; }
-.checkbox input { margin: 0; inline-size: 18px; block-size: 18px; accent-color: var(--accent); flex: none; }
+.checkbox { position: relative; display: flex; align-items: center; min-height: 44px; cursor: pointer; }
+.checkbox input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+.checkbox span { display: flex; align-items: center; gap: 9px; position: relative; pointer-events: none; }
+.checkbox span::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+}
+.checkbox input:checked + span::before { background: var(--accent); border-color: var(--accent); }
+.checkbox input:checked + span::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: calc(50% - 6px);
+  width: 6px;
+  height: 10px;
+  border: solid var(--accent-text);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.checkbox:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
 fieldset { min-inline-size: 0; border: 0; border-bottom: 1px solid var(--line); margin: 4px 0 0; padding: 0 0 8px; }
 legend { padding: 0; margin-bottom: 6px; }
-.presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); gap: 5px; }
 button {
+  min-width: 44px;
   min-height: 44px;
   padding: 0;
   border-radius: 8px;
@@ -98,8 +125,26 @@ button[aria-disabled="true"] { color: var(--muted); border-color: var(--line); c
 #people { min-width: 67px; text-align: center; font-size: 0.8125rem; font-weight: 650; }
 .results { margin-top: 12px; color: var(--result-text); background: var(--result); }
 dl, dd { margin: 0; }
-dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 4px 0; }
+dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; padding: 4px 0; }
 dt { font-size: 0.875rem; }
-dd { font-weight: 700; font-variant-numeric: tabular-nums; }
-.grand-total { flex-wrap: wrap; padding: 0 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--result-line); }
+dd { margin-inline-start: auto; overflow-wrap: anywhere; font-weight: 700; font-variant-numeric: tabular-nums; }
+.grand-total { padding: 0 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--result-line); }
 .grand-total dd { font: 400 clamp(1.625rem, 6vw, 2.125rem)/1.1 Georgia, serif; }
+
+@media (max-height: 640px) {
+  .calculator { padding-block: 10px; }
+  header { margin-bottom: 8px; }
+  header p { margin-top: 3px; }
+  .controls, .results { padding-block: 9px; }
+  fieldset { margin-top: 0; padding-bottom: 4px; }
+  legend { margin-bottom: 4px; }
+  .custom, .split { margin-top: 4px; }
+  .split { padding-top: 0; }
+  .results { margin-top: 8px; }
+  dl > div { padding-block: 2px; }
+  .grand-total { padding-block: 0 4px; margin-bottom: 3px; }
+}
+
+@media (forced-colors: active) {
+  .checkbox input:checked + span::after { border-color: ButtonText; }
+}

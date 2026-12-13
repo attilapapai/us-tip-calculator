@@ -2,9 +2,13 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#171d18" media="(prefers-color-scheme: dark)">
     <meta name="theme-color" content="#f5f3eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Tip Calculator">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Calculate a US restaurant tip, split the bill, and round up each share.">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/icon-192.png" type="image/png">
@@ -42,7 +46,7 @@
             <button type="button" data-tip="25" aria-pressed="false">25%</button>
           </div>
           <label class="custom" for="custom">Custom tip
-            <span class="percent-field"><input id="custom" inputmode="decimal" placeholder="0" autocomplete="off" aria-describedby="custom-error"><span aria-hidden="true">%</span></span>
+            <span class="percent-field"><input id="custom" inputmode="decimal" placeholder="—" autocomplete="off" aria-describedby="custom-error"><span aria-hidden="true">%</span></span>
           </label>
           <p id="custom-error" class="error" hidden>Enter a percentage from 0 to 100.</p>
         </fieldset>
