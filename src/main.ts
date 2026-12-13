@@ -13,10 +13,13 @@ const customError = document.querySelector<HTMLElement>('#custom-error')!;
 const roundUp = document.querySelector<HTMLInputElement>('#round-up')!;
 const presets = document.querySelectorAll<HTMLButtonElement>('[data-tip]');
 const total = document.querySelector<HTMLElement>('#total')!;
+const tipLabel = document.querySelector<HTMLElement>('#tip-label')!;
 const tip = document.querySelector<HTMLElement>('#tip')!;
 const preTax = document.querySelector<HTMLElement>('#pre-tax')!;
 const taxResult = document.querySelector<HTMLElement>('#tax-result')!;
 const tax = document.querySelector<HTMLElement>('#tax')!;
+const roundUpResult = document.querySelector<HTMLElement>('#round-up-result')!;
+const roundUpDifference = document.querySelector<HTMLElement>('#round-up-difference')!;
 let entry = receiptEntry('');
 let pendingEntry: typeof entry | undefined;
 
@@ -41,13 +44,20 @@ function render() {
   taxError.hidden = !invalidTaxRate;
   taxError.textContent = invalidTaxRate ? `Enter 0 to 100%. Using ${settings.taxRate}%.` : '';
 
-  const result = calculate({
+  const percent = settings.selection === 'custom' ? customPercent ?? 0 : settings.selection * 100;
+  const options = {
     amount: entry.cents,
     includesTax: settings.includesTax,
     taxRate: parsePercent(settings.taxRate)!,
-    percent: settings.selection === 'custom' ? customPercent ?? 0 : settings.selection * 100,
+    percent,
     roundUp: settings.roundUp,
-  });
+  };
+  const result = calculate(options);
+  const difference = settings.roundUp ? result.total - calculate({ ...options, roundUp: false }).total : 0;
+
+  tipLabel.textContent = `Tip (${percent / 100}%)`;
+  roundUpResult.hidden = difference === 0;
+  roundUpDifference.textContent = difference > 0 ? `+${format(difference)}` : '';
   total.textContent = format(result.total);
   tip.textContent = format(result.tip);
   preTax.textContent = format(result.preTax);

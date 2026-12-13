@@ -9,9 +9,7 @@
   --edge: #8b9587;
   --accent: #295a3e;
   --accent-text: #ffffff;
-  --result: #233f30;
-  --result-text: #f7faee;
-  --result-line: #587963;
+  --receipt: #fdfbf2;
   --error: #942c25;
   background: var(--page);
   color: var(--text);
@@ -27,9 +25,7 @@
     --edge: #869684;
     --accent: #b9e2ba;
     --accent-text: #172b20;
-    --result: #c6e5bd;
-    --result-text: #172b20;
-    --result-line: #799677;
+    --receipt: #29352b;
     --error: #ffb3a7;
   }
 }
@@ -116,13 +112,38 @@ button[aria-pressed="true"] { border-color: var(--accent); background: var(--acc
 .custom { margin-top: 8px; }
 .percent-field:has(input[aria-invalid="true"]) { border-color: var(--error); }
 .error { color: var(--error); margin: 6px 0 0; font-size: 0.875rem; }
-.results { margin-top: 12px; color: var(--result-text); background: var(--result); }
-dl, dd { margin: 0; }
-dl > :not([hidden]) { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 2px 8px; padding: 4px 0; }
-dt { font-size: 0.875rem; }
-dd { margin-inline-start: auto; overflow-wrap: anywhere; font-weight: 700; font-variant-numeric: tabular-nums; }
-dl > .grand-total { padding: 0 0 8px; margin-bottom: 6px; border-bottom: 1px solid var(--result-line); }
-.grand-total dd { font: 400 clamp(1.625rem, 6vw, 2.125rem)/1.1 Georgia, serif; }
+.results {
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--receipt);
+  line-height: 1.25;
+}
+.results dl, .results dd { margin: 0; }
+.results dl > :not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 8px;
+}
+.results dd {
+  margin-inline-start: auto;
+  overflow-wrap: anywhere;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.receipt-summary { font-size: 1.125rem; font-weight: 650; }
+.grand-total { margin-top: 4px; }
+.grand-total dd { font-size: clamp(1.625rem, 6vw, 2.125rem); font-weight: 750; }
+.results .receipt-details {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--edge);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+.receipt-details > div + div { margin-top: 3px; }
 
 @media (max-height: 640px) {
   .calculator { padding-block: 10px; }
@@ -133,8 +154,7 @@ dl > .grand-total { padding: 0 0 8px; margin-bottom: 6px; border-bottom: 1px sol
   legend { margin-bottom: 4px; }
   .custom { margin-top: 4px; }
   .results { margin-top: 8px; }
-  dl > :not([hidden]) { padding-block: 2px; }
-  dl > .grand-total { padding-block: 0 4px; margin-bottom: 3px; }
+  .results .receipt-details { margin-top: 5px; padding-top: 5px; }
 }
 
 @media (forced-colors: active) {
