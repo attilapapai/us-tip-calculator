@@ -1,22 +1,22 @@
 import './style.css';
-import { calculate, maxPeople, parseMoney, parsePercent } from './money';
+import { calculate, parseMoney, parsePercent } from './money';
 import { loadSettings, saveSettings } from './settings';
 
 const settings = loadSettings();
-const bill = document.querySelector<HTMLInputElement>('#bill')!;
-const tax = document.querySelector<HTMLInputElement>('#tax')!;
+const amount = document.querySelector<HTMLInputElement>('#amount')!;
+const includesTax = document.querySelector<HTMLInputElement>('#includes-tax')!;
+const taxSettings = document.querySelector<HTMLElement>('#tax-settings')!;
+const taxRate = document.querySelector<HTMLInputElement>('#tax-rate')!;
+const taxError = document.querySelector<HTMLElement>('#tax-error')!;
 const custom = document.querySelector<HTMLInputElement>('#custom')!;
 const customError = document.querySelector<HTMLElement>('#custom-error')!;
-const tipOnTotal = document.querySelector<HTMLInputElement>('#tip-on-total')!;
 const roundUp = document.querySelector<HTMLInputElement>('#round-up')!;
-const remove = document.querySelector<HTMLButtonElement>('#remove')!;
-const add = document.querySelector<HTMLButtonElement>('#add')!;
-const people = document.querySelector<HTMLElement>('#people')!;
 const presets = document.querySelectorAll<HTMLButtonElement>('[data-tip]');
 const total = document.querySelector<HTMLElement>('#total')!;
 const tip = document.querySelector<HTMLElement>('#tip')!;
-const tipPerPerson = document.querySelector<HTMLElement>('#tip-per-person')!;
-const totalPerPerson = document.querySelector<HTMLElement>('#total-per-person')!;
+const preTax = document.querySelector<HTMLElement>('#pre-tax')!;
+const taxResult = document.querySelector<HTMLElement>('#tax-result')!;
+const tax = document.querySelector<HTMLElement>('#tax')!;
 const dollars = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 function format(cents: number) {
@@ -33,20 +33,24 @@ function render() {
     button.setAttribute('aria-pressed', String(Number(button.dataset.tip) === settings.selection));
   }
 
-  remove.setAttribute('aria-disabled', String(settings.people === 1));
-  add.setAttribute('aria-disabled', String(settings.people === maxPeople));
-  people.textContent = settings.people === 1 ? '1 person' : `${settings.people} people`;
+  const invalidTaxRate = parsePercent(taxRate.value) === null;
+  taxSettings.hidden = !settings.includesTax;
+  taxResult.hidden = !settings.includesTax;
+  taxRate.setAttribute('aria-invalid', String(invalidTaxRate));
+  taxError.hidden = !invalidTaxRate;
+  taxError.textContent = invalidTaxRate ? `Enter 0 to 100%. Using ${settings.taxRate}%.` : '';
 
   const result = calculate({
-    ...settings,
-    bill: parseMoney(bill.value),
-    tax: parseMoney(tax.value),
+    amount: parseMoney(amount.value),
+    includesTax: settings.includesTax,
+    taxRate: parsePercent(settings.taxRate)!,
     percent: settings.selection === 'custom' ? customPercent ?? 0 : settings.selection * 100,
+    roundUp: settings.roundUp,
   });
   total.textContent = format(result.total);
   tip.textContent = format(result.tip);
-  tipPerPerson.textContent = format(result.tipPerPerson);
-  totalPerPerson.textContent = format(result.totalPerPerson);
+  preTax.textContent = format(result.preTax);
+  tax.textContent = format(result.tax);
 }
 
 function updateSettings() {
@@ -55,11 +59,15 @@ function updateSettings() {
 }
 
 custom.value = settings.custom;
-tipOnTotal.checked = settings.tipOnTotal;
+includesTax.checked = settings.includesTax;
+taxRate.value = settings.taxRate;
 roundUp.checked = settings.roundUp;
 
-bill.addEventListener('input', render);
-tax.addEventListener('input', render);
+amount.addEventListener('input', render);
+taxRate.addEventListener('input', () => {
+  if (parsePercent(taxRate.value) !== null) settings.taxRate = taxRate.value.trim();
+  updateSettings();
+});
 custom.addEventListener('input', () => {
   settings.selection = 'custom';
   if (parsePercent(custom.value) !== null || !custom.value.trim()) settings.custom = custom.value.trim();
@@ -84,25 +92,14 @@ for (const button of presets) {
   });
 }
 
-tipOnTotal.addEventListener('change', () => {
-  settings.tipOnTotal = tipOnTotal.checked;
+includesTax.addEventListener('change', () => {
+  settings.includesTax = includesTax.checked;
   updateSettings();
 });
 roundUp.addEventListener('change', () => {
   settings.roundUp = roundUp.checked;
   updateSettings();
 });
-remove.addEventListener('click', () => {
-  if (settings.people <= 1) return;
-  settings.people--;
-  updateSettings();
-});
-add.addEventListener('click', () => {
-  if (settings.people >= maxPeople) return;
-  settings.people++;
-  updateSettings();
-});
-
 render();
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

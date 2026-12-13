@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Tip Calculator",
   "short_name": "Tip Calculator",
-  "description": "Calculate a US restaurant tip and split the bill.",
+  "description": "Calculate a US restaurant tip from your receipt total.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

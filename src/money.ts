@@ -17,29 +17,27 @@ export function parsePercent(input: string): number | null {
   return percent !== null && percent <= 10_000 ? percent : null;
 }
 
-export const maxPeople = 99;
-
 type Options = {
-  bill: number;
-  tax: number;
+  amount: number;
+  taxRate: number;
+  includesTax: boolean;
   percent: number;
-  tipOnTotal: boolean;
-  people: number;
   roundUp: boolean;
 };
 
-export function calculate({ bill, tax, percent, tipOnTotal, people, roundUp }: Options) {
-  const base = tipOnTotal ? bill : Math.max(0, bill - tax);
-  const nominalTip = Math.floor((base * percent + 5_000) / 10_000);
-  const subtotal = bill + nominalTip;
-  const increment = people * 100;
-  const total = roundUp ? Math.ceil(subtotal / increment) * increment : subtotal;
-  const tip = total - bill;
+function roundHalfUp(numerator: number, denominator: number): number {
+  return Math.floor((numerator + Math.floor(denominator / 2)) / denominator);
+}
 
+export function calculate({ amount, taxRate, includesTax, percent, roundUp }: Options) {
+  const preTax = includesTax ? roundHalfUp(amount * 10_000, 10_000 + taxRate) : amount;
+  const nominalTip = roundHalfUp(preTax * percent, 10_000);
+  const totalWithTip = amount + nominalTip;
+  const total = roundUp ? Math.ceil(totalWithTip / 100) * 100 : totalWithTip;
   return {
-    tip,
+    preTax,
+    tax: amount - preTax,
+    tip: total - amount,
     total,
-    tipPerPerson: Math.ceil(tip / people),
-    totalPerPerson: Math.ceil(total / people),
   };
 }

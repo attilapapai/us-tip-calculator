@@ -1,17 +1,19 @@
 # Tip Calculator
 
-A mobile-first, offline-capable PWA for calculating and splitting US restaurant tips. It uses Vite, TypeScript, and the browser DOM, with light and dark themes that follow the system setting.
+A mobile-first, offline-capable PWA for calculating US restaurant tips from a receipt total. It uses Vite, TypeScript, and the browser DOM, with light and dark themes that follow the system setting.
 
-- Enter the bill total and optional sales tax. The tip defaults to the pre-tax amount, with a zero minimum if tax exceeds the bill. Choose **Tip on total including tax** to use the full bill.
-- Choose 15%, **18% (default)**, 20%, 22%, 25%, or a custom percentage from 0 to 100 with up to two decimal places.
-- Split among 1 to 99 people. The selected tip, last valid custom value, tax toggle, round-up toggle, and split count are stored on the device. Bill and tax amounts start blank on reload.
-- Currency inputs accept up to nine whole-dollar digits and two decimal places, including comma grouping such as `1,234.56`. Empty or invalid money fields count as zero.
+- Enter the receipt amount. With **Total includes tax** on by default, the calculator estimates the pre-tax subtotal and tax using the editable rate, initially **8.25%**. Turn the toggle off to tip directly on the entered amount. The tax rate field and estimated tax are hidden while tax is off.
+- Choose 15%, **18% (default)**, 20%, 22%, 25%, or a custom percentage. Tip and tax percentages accept 0 to 100 with up to two decimal places. An empty or invalid tax rate keeps the last valid rate in use.
+- The selected tip, last valid custom tip, round-up toggle, tax toggle, and last valid tax rate are stored on the device. The receipt amount starts blank on reload.
+- The receipt field accepts up to nine whole-dollar digits and two decimal places, including comma grouping such as `1,234.56`. Empty or invalid amounts count as zero.
 
 ## Rounding
 
-Money calculations use integer cents. The percentage tip rounds half up to the nearest cent. The displayed tip and total per person each round up to the next cent when needed. Collecting every displayed share can exceed the group amount by at most N − 1 cents for N people.
+Money calculations use integer cents. If the total includes tax, divide the receipt amount by one plus the tax rate and round half up to get the pre-tax subtotal. Estimated tax is the receipt amount minus that subtotal. Apply the tip percentage to the pre-tax subtotal and round half up again. The total with tip is the entered receipt amount plus the tip.
 
-With round-up enabled, a single person's total rounds up to a whole dollar. When splitting, everyone pays the same whole-dollar share. The group total becomes the sum of those shares, and the increase goes to the tip. Whole-dollar totals or shares already on a dollar boundary stay there. For example, an $86.40 bill with $7.20 tax, a 20% pre-tax tip, and three people comes to $105.00 with round-up enabled, including an $18.60 tip and a $35.00 total per person.
+With round-up enabled, the total rounds up to a whole dollar and the increase goes to the tip. A total already on a dollar boundary stays there.
+
+For example, a $93.60 receipt at 8.25% tax shows an $86.47 pre-tax subtotal and $7.13 estimated tax. At 20%, the tip is $17.29 and the total is $110.89. Round-up changes the tip to $17.40 and the total to $111.00.
 
 ## Run and test
 

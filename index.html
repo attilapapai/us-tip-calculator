@@ -9,7 +9,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Tip Calculator">
     <meta name="mobile-web-app-capable" content="yes">
-    <meta name="description" content="Calculate a US restaurant tip, split the bill, and round up each share.">
+    <meta name="description" content="Calculate a US restaurant tip from your receipt total and round up to a whole dollar.">
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" href="./icons/icon-192.png" type="image/png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
@@ -23,18 +23,19 @@
       </header>
 
       <section class="controls" aria-label="Bill and tip settings">
-        <div class="amounts">
-          <label for="bill">Bill amount
-            <span class="money-field"><span aria-hidden="true">$</span><input id="bill" inputmode="decimal" placeholder="0.00" autocomplete="off"></span>
-          </label>
-          <label for="tax">Sales tax <span class="optional">optional</span>
-            <span class="money-field"><span aria-hidden="true">$</span><input id="tax" inputmode="decimal" placeholder="0.00" autocomplete="off"></span>
-          </label>
-        </div>
-        <label class="checkbox">
-          <input type="checkbox" id="tip-on-total">
-          <span>Tip on total including tax</span>
+        <label for="amount">Receipt total
+          <span class="money-field"><span aria-hidden="true">$</span><input id="amount" inputmode="decimal" placeholder="0.00" autocomplete="off"></span>
         </label>
+        <label class="checkbox">
+          <input type="checkbox" id="includes-tax" checked>
+          <span>Total includes tax</span>
+        </label>
+        <div id="tax-settings">
+          <label class="inline-field" for="tax-rate">Tax rate
+            <span class="percent-field"><input id="tax-rate" inputmode="decimal" autocomplete="off" aria-describedby="tax-error"><span aria-hidden="true">%</span></span>
+          </label>
+          <p id="tax-error" class="error" hidden></p>
+        </div>
 
         <fieldset>
           <legend>Tip percentage</legend>
@@ -45,20 +46,12 @@
             <button type="button" data-tip="22" aria-pressed="false">22%</button>
             <button type="button" data-tip="25" aria-pressed="false">25%</button>
           </div>
-          <label class="custom" for="custom">Custom tip
+          <label class="inline-field custom" for="custom">Custom tip
             <span class="percent-field"><input id="custom" inputmode="decimal" placeholder="—" autocomplete="off" aria-describedby="custom-error"><span aria-hidden="true">%</span></span>
           </label>
           <p id="custom-error" class="error" hidden>Enter a percentage from 0 to 100.</p>
         </fieldset>
 
-        <div class="split">
-          <span id="split-label">Split between</span>
-          <div class="stepper" role="group" aria-labelledby="split-label">
-            <button type="button" id="remove" aria-label="Remove person">−</button>
-            <span id="people" aria-live="polite">1 person</span>
-            <button type="button" id="add" aria-label="Add person">+</button>
-          </div>
-        </div>
         <label class="checkbox">
           <input type="checkbox" id="round-up">
           <span>Round up to whole dollars</span>
@@ -69,8 +62,8 @@
         <dl>
           <div class="grand-total"><dt>Total with tip</dt><dd id="total">$0.00</dd></div>
           <div><dt>Tip amount</dt><dd id="tip">$0.00</dd></div>
-          <div><dt>Tip per person</dt><dd id="tip-per-person">$0.00</dd></div>
-          <div><dt>Total per person</dt><dd id="total-per-person">$0.00</dd></div>
+          <div><dt>Pre-tax subtotal</dt><dd id="pre-tax">$0.00</dd></div>
+          <div id="tax-result"><dt>Estimated tax</dt><dd id="tax">$0.00</dd></div>
         </dl>
       </section>
     </main>

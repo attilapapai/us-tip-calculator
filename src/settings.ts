@@ -1,22 +1,23 @@
-import { maxPeople, parsePercent } from './money';
+import { parsePercent } from './money';
 
-export const presets = [15, 18, 20, 22, 25];
+const presets = [15, 18, 20, 22, 25];
 const key = 'tip-calculator-settings';
+const defaultTaxRate = '8.25';
 
 type Settings = {
   selection: number | 'custom';
   custom: string;
-  tipOnTotal: boolean;
+  includesTax: boolean;
+  taxRate: string;
   roundUp: boolean;
-  people: number;
 };
 
 const defaults: Settings = {
   selection: 18,
   custom: '',
-  tipOnTotal: false,
+  includesTax: true,
+  taxRate: defaultTaxRate,
   roundUp: false,
-  people: 1,
 };
 
 export function loadSettings(): Settings {
@@ -24,15 +25,14 @@ export function loadSettings(): Settings {
     const saved: unknown = JSON.parse(localStorage.getItem(key) ?? 'null');
     if (typeof saved !== 'object' || saved === null) return { ...defaults };
 
-    const { selection, custom, tipOnTotal, roundUp, people } = saved as Record<string, unknown>;
+    const { selection, custom, includesTax, taxRate, roundUp } = saved as Record<string, unknown>;
     return {
       selection: selection === 'custom' || (typeof selection === 'number' && presets.includes(selection))
         ? selection : defaults.selection,
       custom: typeof custom === 'string' && parsePercent(custom) !== null ? custom : '',
-      tipOnTotal: tipOnTotal === true,
+      includesTax: typeof includesTax === 'boolean' ? includesTax : defaults.includesTax,
+      taxRate: typeof taxRate === 'string' && parsePercent(taxRate) !== null ? taxRate : defaults.taxRate,
       roundUp: roundUp === true,
-      people: typeof people === 'number' && Number.isInteger(people) && people >= 1 && people <= maxPeople
-        ? people : defaults.people,
     };
   } catch {
     return { ...defaults };
