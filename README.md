@@ -7,6 +7,8 @@ A mobile-first, offline-capable PWA for calculating US restaurant tips from a re
 - The selected tip, last valid custom tip, round-up toggle, tax toggle, and last valid tax rate are stored on the device. The receipt amount starts blank on reload.
 - The receipt field accepts up to nine whole-dollar digits and two decimal places, including comma grouping such as `1,234.56`. Empty or invalid amounts count as zero.
 
+The results receipt shows the tip and its percentage first, then the total. Below those lines are the pre-tax subtotal, estimated tax when applicable, and any extra amount added by rounding up.
+
 ## Rounding
 
 Money calculations use integer cents. If the total includes tax, divide the receipt amount by one plus the tax rate and round half up to get the pre-tax subtotal. Estimated tax is the receipt amount minus that subtotal. Apply the tip percentage to the pre-tax subtotal and round half up again. The total with tip is the entered receipt amount plus the tip.

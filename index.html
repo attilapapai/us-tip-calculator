@@ -59,11 +59,14 @@
       </section>
 
       <section class="results" aria-label="Results" aria-live="polite" aria-atomic="true">
-        <dl>
-          <div class="grand-total"><dt>Total with tip</dt><dd id="total">$0.00</dd></div>
-          <div><dt>Tip amount</dt><dd id="tip">$0.00</dd></div>
+        <dl class="receipt-summary">
+          <div><dt id="tip-label">Tip (18%)</dt><dd id="tip">$0.00</dd></div>
+          <div class="grand-total"><dt>Total</dt><dd id="total">$0.00</dd></div>
+        </dl>
+        <dl class="receipt-details">
           <div><dt>Pre-tax subtotal</dt><dd id="pre-tax">$0.00</dd></div>
           <div id="tax-result"><dt>Estimated tax</dt><dd id="tax">$0.00</dd></div>
+          <div id="round-up-result" hidden><dt>Round-up</dt><dd id="round-up-difference"></dd></div>
         </dl>
       </section>
     </main>
